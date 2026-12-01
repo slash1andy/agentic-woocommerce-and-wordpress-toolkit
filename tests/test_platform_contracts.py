@@ -655,6 +655,9 @@ class PlatformScenarioStructuralTest(unittest.TestCase):
             self.assertNotIn("<?php", raw)
             self.assertEqual(backup_mode, data["write_sequence"][1]["mode"])
             self.assertEqual(sid == 7, data["retry_policy"]["consults_removal_record"])
+            self.assertTrue(data["retry_policy"]["remerges_legacy_access"])
+            self.assertEqual(sid == 7, "excluding every entry in removal_record" in data["write_sequence"][2]["value"])
+            self.assertEqual(sid == 7, data["retry_policy"].get("merge_excludes_removal_record", False))
             self.assertEqual(sid == 7, data["write_sequence"][3]["after_durable_writes_confirmed"])
 
     def test_wp71_core_only_abilities_scenario_routes_to_wordpress(self):

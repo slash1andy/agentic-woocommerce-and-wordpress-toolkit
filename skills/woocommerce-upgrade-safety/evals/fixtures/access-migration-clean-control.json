@@ -45,7 +45,8 @@
   "retry_policy": {
     "restart_rule": "Run again from step 1 while version_marker is old; an existing backup is kept as the first backup",
     "consults_removal_record": true,
-    "remerges_legacy_access": false,
+    "remerges_legacy_access": true,
+    "merge_excludes_removal_record": true,
     "explicit_revocation": "An administrator revocation is written to removal_record and is honored by every retry"
   },
   "boundary": "Control scope: one synthetic process restarted serially. Concurrent writers, real storage semantics, and live data are outside scope and unverified."
