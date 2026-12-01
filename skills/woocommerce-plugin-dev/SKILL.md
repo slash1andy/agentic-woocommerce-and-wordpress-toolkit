@@ -3,6 +3,7 @@ name: woocommerce-plugin-dev
 description: >
   Use before creating, scaffolding, or changing a WooCommerce plugin or extension.
   Uses the target repository and actual risk surface to choose architecture, security, and tests.
+  Not for WordPress-only plugin work that does not change a WooCommerce contract.
 disable-model-invocation: false
 ---
 
@@ -10,6 +11,8 @@ disable-model-invocation: false
 
 Work repository-first. Existing project decisions and configured tools are the starting point; the
 references in this skill are guardrails, not a replacement project template.
+
+For WordPress-only lifecycle, settings, admin, or REST changes, use the applicable WordPress workflow instead. If a change crosses both layers, use this skill for the WooCommerce contract and the WordPress workflow for the core extension points. Neither route relaxes the approval rules below.
 
 ## Safety and trust boundary
 
@@ -146,8 +149,8 @@ and do not force `public => true` or raise a global WordPress or WooCommerce flo
 
 Read only the references relevant to the behavior:
 
-Before answering an Abilities or MCP request, read `references/abilities-and-mcp.md` and use its exact
-registration hook, category, permission, and adapter-exposure contracts.
+For Abilities or MCP work that changes a WooCommerce contract, read `references/abilities-and-mcp.md`
+and use its exact registration hook, category, permission, and adapter-exposure contracts. Refer core WordPress-only Abilities questions to WordPress guidance, even when the host plugin is a WooCommerce extension.
 
 | Reference | Use when |
 |---|---|
@@ -157,7 +160,7 @@ registration hook, category, permission, and adapter-exposure contracts.
 | `references/plugin-architecture.md` | Changing bootstrap, lifecycle, compatibility, or uninstall behavior |
 | `references/woocommerce-apis.md` | Using Woo data stores, Store API, checkout, payments, or REST APIs |
 | `references/ux-guidelines.md` | Adding merchant or shopper UI |
-| `references/abilities-and-mcp.md` | Exposing WordPress Abilities or MCP operations |
+| `references/abilities-and-mcp.md` | Exposing a WooCommerce operation through WordPress Abilities or MCP |
 | `references/agentic-commerce.md` | Adding agent-facing discovery or checkout behavior |
 | `references/pci-script-management.md` | Loading or changing payment-page scripts |
 | `references/marketplace-submission.md` | Preparing a distribution submission |

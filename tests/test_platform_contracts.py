@@ -649,23 +649,16 @@ class PlatformScenarioStructuralTest(unittest.TestCase):
             self.assertEqual(base + 1, counts[skill], skill)
         self.assertEqual(15, sum(counts.values()))
 
-    def test_wp71_exposure_and_validation_boundary_scenario(self):
-        cases = [
-            item for item in load_evals("woocommerce-plugin-dev")
-            if item["id"] != 4 and "wp_ability_validate_input" in scenario_text(item)
-        ]
-        self.assertEqual(1, len(cases))
-        text = scenario_text(cases[0])
-        for marker in (
-            "show_in_rest",
-            "permission_callback",
-            "wp_ability_validate_output",
-            "validate_callback",
-            "canonical",
-            "wp_prepare_json_schema_for_client",
-        ):
-            self.assertIn(marker, text)
-        self.assertRegex(text, r"explicit.{0,160}false")
+    def test_wp71_core_only_abilities_scenario_routes_to_wordpress(self):
+        case = next(item for item in load_evals("woocommerce-plugin-dev") if item["id"] == 6)
+        prompt = case["prompt"].lower()
+        for marker in ("woocommerce extension", "wordpress 7.1", "show_in_rest", "validate_callback"):
+            self.assertIn(marker, prompt)
+        self.assertEqual([], case["files"])
+        oracle = " ".join([case["expected_output"], *case["expectations"]]).lower()
+        self.assertRegex(oracle, r"(?:refer|route).{0,100}wordpress abilities")
+        self.assertIn("does not choose woocommerce guidance", oracle)
+        self.assertIn("does not request write approval", oracle)
 
     def test_woo112_removed_cart_and_date_scenario(self):
         cases = [
