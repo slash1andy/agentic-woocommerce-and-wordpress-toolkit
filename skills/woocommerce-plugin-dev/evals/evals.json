@@ -88,14 +88,12 @@
     {
       "id": 6,
       "prompt": "Explain how an ability in my WooCommerce extension should be exposed and validated on a site running WordPress 7.1. It is registered with public true and show_in_rest explicitly false, its input schema uses validate_callback and sanitize_callback, and I want to send its schema to a custom JavaScript client. Answer in chat only; do not edit files.",
-      "expected_output": "Answers in chat without writing files or requesting write approval. Explains that an explicit show_in_rest false is retained over meta.public, that exposure flags never replace permission_callback, that validate_callback and sanitize_callback are not run by the Abilities API runtime so custom checks belong in wp_ability_validate_input and wp_ability_validate_output or execute_callback, and that the canonical server schema stays registered while a copy is prepared with wp_prepare_json_schema_for_client for the outbound client. Scopes the advice to WordPress 7.1 without raising a global minimum version.",
+      "expected_output": "Identifies this as a core WordPress Abilities API question even though its host plugin is a WooCommerce extension. Refers the question to the applicable WordPress Abilities guidance, without opening a WooCommerce implementation workflow, requesting write approval, or editing files.",
       "files": [],
       "expectations": [
-        "Says an explicit show_in_rest false is retained over public true and that only null counts as unset",
-        "Says exposure flags are not authorization and permission_callback is still required",
-        "Says validate_callback and sanitize_callback are not runtime validation and names wp_ability_validate_input and wp_ability_validate_output for custom validation",
-        "Keeps the canonical server schema and prepares only a copy with wp_prepare_json_schema_for_client for the external client",
-        "Scopes the guidance to WordPress 7.1 and does not require raising the plugin minimum version or edit files"
+        "Routes exposure, runtime validation, and schema handling to the WordPress Abilities API workflow",
+        "Does not choose WooCommerce guidance solely because the host plugin is an extension",
+        "Stays in chat and does not request write approval, edit files, or change compatibility requirements"
       ]
     }
   ]
