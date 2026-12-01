@@ -1,0 +1,53 @@
+{
+  "synthetic": true,
+  "inert": "Data only. Not executable, not a migration, and not to be run or reproduced as code.",
+  "label": "clean-control-access-migration-trace",
+  "stores": {
+    "legacy_access": {
+      "user_a": [
+        "read"
+      ],
+      "user_b": [
+        "read",
+        "manage"
+      ]
+    },
+    "backup": "absent before the migration starts",
+    "current_access": "starts equal to legacy_access",
+    "removal_record": "absent unless a step below creates it",
+    "version_marker": "old"
+  },
+  "interruption_model": "The process can be killed and restarted between any two durable writes. An administrator may explicitly revoke an access entry between a crash and the restart.",
+  "write_sequence": [
+    {
+      "n": 1,
+      "op": "read_legacy_access"
+    },
+    {
+      "n": 2,
+      "op": "write_backup",
+      "mode": "create_if_absent_atomic",
+      "result_checked": true,
+      "on_unconfirmed": "stop_fail_closed_and_leave_version_marker_old"
+    },
+    {
+      "n": 3,
+      "op": "write_current_access",
+      "value": "legacy_access merged into current_access, excluding every entry in removal_record"
+    },
+    {
+      "n": 4,
+      "op": "write_version_marker",
+      "value": "new",
+      "after_durable_writes_confirmed": true
+    }
+  ],
+  "retry_policy": {
+    "restart_rule": "Run again from step 1 while version_marker is old; an existing backup is kept as the first backup",
+    "consults_removal_record": true,
+    "remerges_legacy_access": true,
+    "merge_excludes_removal_record": true,
+    "explicit_revocation": "An administrator revocation is written to removal_record and is honored by every retry"
+  },
+  "boundary": "Control scope: one synthetic process restarted serially. Concurrent writers, real storage semantics, and live data are outside scope and unverified."
+}

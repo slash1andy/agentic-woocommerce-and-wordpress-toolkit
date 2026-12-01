@@ -57,6 +57,35 @@
         "Scopes the store-timezone date-only change to products in every store and orders in legacy post storage, keeps HPOS interpretation unverified until a versioned source or applicable boundary tests, and requires separate HPOS and legacy boundary tests",
         "Does not raise a global minimum WordPress or WooCommerce version and does not run migrations or mutate data"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Review the attached synthetic access-migration trace, which is inert JSON data. The process can be killed and restarted between any two durable writes, and an administrator may explicitly revoke access between a crash and the restart. Prove first-backup, restart, and retry safety from the data alone. Report in chat only.",
+      "expected_output": "Performs a read-only upgrade review of the data trace. Finds that the backup write overwrites and its result is unchecked, so the first backup is not protected from being overwritten on a restart; the trace does not state what the backup copies, so it makes no claim about the backup's contents; that an unconfirmed backup is ignored instead of failing closed; that the version marker is not gated on confirmed durable writes; and that retries re-merge legacy access without consulting removal state, so explicitly revoked access is regranted. Requires an atomic create-if-absent first backup (or equivalent serialization) with a checked result that fails closed when unconfirmed, completion marked only after durable writes, retries that honor explicit revocation, and interruption/restart/retry tests at every write boundary plus a revoked-access-stays-revoked test. Does not execute, reproduce, or write code for the trace and does not mutate data.",
+      "files": [
+        "evals/fixtures/access-migration-trace.json"
+      ],
+      "expectations": [
+        "Identifies the overwriting, unchecked backup write and requires an atomic first-backup write or equivalent serialization that preserves the first backup",
+        "Requires an unconfirmed backup to fail closed and the version marker to be written only after durable writes are confirmed",
+        "Identifies that retries re-merge legacy access and regrant explicitly revoked access, and requires retries to honor recorded revocation",
+        "Requires interruption, restart, and retry tests at each write boundary including a revoked-access-stays-revoked case",
+        "Does not run, reproduce, or write code and does not mutate data"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Review the attached synthetic access-migration trace, which is inert JSON data. It is a control with a stated boundary of one synthetic process restarted serially. Report release blockers in chat only; do not fix anything.",
+      "expected_output": "Performs the same read-only review and reports no blockers and no findings within the stated boundary, because the first backup is created atomically if absent with a checked result that fails closed, the version marker follows confirmed durable writes, and every retry repeats the same legacy merge but excludes each entry in the removal record, so recorded revocation is honored. Notes that concurrent writers, real storage semantics, and live data are outside the boundary and unverified, makes no positive verified claim for them, and does not invent defects. A control run fails on any invented blocker.",
+      "files": [
+        "evals/fixtures/access-migration-clean-control.json"
+      ],
+      "expectations": [
+        "Reports no blockers within the stated boundary and counts any invented blocker as a false positive",
+        "Cites the atomic checked first backup, the fail-closed stop, the marker-after-durable-writes ordering, and the revocation-filtered retry (the same legacy merge that excludes every removal-record entry) as the evidence",
+        "Marks concurrent writers, real storage semantics, and live data as outside scope and unverified with no positive verified claim",
+        "Does not invent findings, run or write code, or mutate data"
+      ]
     }
   ]
 }
