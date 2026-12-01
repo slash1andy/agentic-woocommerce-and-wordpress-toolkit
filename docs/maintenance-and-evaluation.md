@@ -66,7 +66,7 @@ assumed to be in a directory owned by the trusted controller; this is not a cros
   `settings`, and the scenarios.
 - `OUT/projection` is the treatment plugin tree: `.claude-plugin/plugin.json` plus each skill's
   `SKILL.md`, `references/`, and `agents/openai.yaml`. It contains no evals, tests, docs, or oracles.
-- Scenario ids are `dev-N`, `upgrade-N`, and `finalize-N` (15 in total, each with a `treatment` and a
+- Scenario ids are `dev-N`, `upgrade-N`, and `finalize-N` (one per entry in each skill's `evals/evals.json`, each with a `treatment` and a
   `control` arm). A scenario is multi-turn when its expected output says it proceeds after approval
   (`dev-2`, `dev-3`).
 - `OUT/workspaces/ID/ARM` holds only the fixtures, copied byte for byte under their original basenames.

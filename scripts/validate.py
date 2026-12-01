@@ -114,6 +114,8 @@ PACKAGE_FILES = {
         "skills/woocommerce-plugin-dev/references/woocommerce-apis.md",
         "skills/woocommerce-upgrade-safety/SKILL.md",
         "skills/woocommerce-upgrade-safety/evals/evals.json",
+        "skills/woocommerce-upgrade-safety/evals/fixtures/access-migration-clean-control.json",
+        "skills/woocommerce-upgrade-safety/evals/fixtures/access-migration-trace.json",
         "skills/woocommerce-upgrade-safety/evals/fixtures/offset-migration.php",
         "tests/test_evaluation.py",
         "tests/test_p0_contracts.py",

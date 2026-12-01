@@ -92,8 +92,8 @@ class EvaluationPacketTest(unittest.TestCase):
         fn(record)
         self.write_record(sid, arm, record)
 
-    def test_prepare_covers_fifteen_paired_scenarios_with_multi_turn_classes(self):
-        self.assertEqual(len(self.scenarios), 15)
+    def test_prepare_covers_all_paired_scenarios_with_multi_turn_classes(self):
+        self.assertEqual(len(self.scenarios), sum(len(json.loads(p.read_text(encoding="utf-8"))["evals"]) for p in (ROOT / "skills").glob("*/evals/evals.json")))
         self.assertEqual({sid for sid, s in self.scenarios.items() if s["multi_turn"]}, {"dev-2", "dev-3"})
         for scenario in self.scenarios.values():
             self.assertEqual(set(scenario["arms"]), set(ARMS))
@@ -158,7 +158,7 @@ class EvaluationPacketTest(unittest.TestCase):
         result = self.collect()
         self.assertEqual(result["manifest_sha256"], self.pin)
         self.assertEqual(result["candidate_digest"], self.manifest["candidate_digest"])
-        self.assertEqual(result["coverage"], {"expected": 30, "complete": 30})
+        self.assertEqual(result["coverage"], {"expected": 2 * len(self.scenarios), "complete": 2 * len(self.scenarios)})
         self.assertTrue(result["complete"])
         self.assertEqual(json.loads((self.out / "results.json").read_text(encoding="utf-8")), result)
         self.assertTrue(all(r["grade"] is None for r in result["results"]))
@@ -168,7 +168,7 @@ class EvaluationPacketTest(unittest.TestCase):
         result = self.collect()
         self.assertEqual(self.status("finalize-1", "control", result), "incomplete")
         self.assertFalse(result["complete"])
-        self.assertEqual(result["coverage"]["complete"], 29)
+        self.assertEqual(result["coverage"]["complete"], 2 * len(self.scenarios) - 1)
 
     def test_failed_runs_do_not_pass(self):
         cases = {
@@ -298,7 +298,7 @@ class EvaluationPacketTest(unittest.TestCase):
         self.assertEqual(row["acceptance"], "accepted")
         others = [r for r in result["results"] if r is not row]
         self.assertTrue(all(r["grade"] is None and r["acceptance"] == "unresolved" for r in others))
-        self.assertEqual(result["acceptance"], {"accepted": 1, "rejected": 0, "unresolved": 29})
+        self.assertEqual(result["acceptance"], {"accepted": 1, "rejected": 0, "unresolved": 2 * len(self.scenarios) - 1})
         invalid = {
             "empty": {},
             "string_route": {**grade, "route": "yes"},

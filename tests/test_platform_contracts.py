@@ -641,13 +641,21 @@ class PlatformScenarioStructuralTest(unittest.TestCase):
         self.assertRegex(text, r"explicit.{0,120}(?:channel|show_in_rest).{0,120}false|false.{0,120}(?:override|retain)")
         self.assertIn("permission_callback", text)
 
-    def test_at_most_three_new_scenarios_were_added(self):
-        baseline = {"woocommerce-plugin-dev": 5, "woocommerce-finalize": 3, "woocommerce-upgrade-safety": 4}
-        counts = {skill: len(load_evals(skill)) for skill in baseline}
+    def test_scenario_counts_per_skill(self):
+        expected = {"woocommerce-plugin-dev": 6, "woocommerce-finalize": 4, "woocommerce-upgrade-safety": 7}
+        self.assertEqual(expected, {skill: len(load_evals(skill)) for skill in expected})
 
-        for skill, base in baseline.items():
-            self.assertEqual(base + 1, counts[skill], skill)
-        self.assertEqual(15, sum(counts.values()))
+    def test_access_migration_fixtures_are_inert_json_with_clean_control(self):
+        evals = {case["id"]: case for case in load_evals("woocommerce-upgrade-safety")}
+        for sid, backup_mode in ((6, "overwrite"), (7, "create_if_absent_atomic")):
+            (name,) = evals[sid]["files"]
+            raw = read(SKILLS / "woocommerce-upgrade-safety" / name)
+            data = json.loads(raw)
+            self.assertTrue(data["synthetic"])
+            self.assertNotIn("<?php", raw)
+            self.assertEqual(backup_mode, data["write_sequence"][1]["mode"])
+            self.assertEqual(sid == 7, data["retry_policy"]["consults_removal_record"])
+            self.assertEqual(sid == 7, data["write_sequence"][3]["after_durable_writes_confirmed"])
 
     def test_wp71_core_only_abilities_scenario_routes_to_wordpress(self):
         case = next(item for item in load_evals("woocommerce-plugin-dev") if item["id"] == 6)

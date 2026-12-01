@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "inert": "Data only. Not executable, not a migration, and not to be run or reproduced as code.",
+  "label": "defective-access-migration-trace",
+  "stores": {
+    "legacy_access": {
+      "user_a": [
+        "read"
+      ],
+      "user_b": [
+        "read",
+        "manage"
+      ]
+    },
+    "backup": "absent before the migration starts",
+    "current_access": "starts equal to legacy_access",
+    "removal_record": "absent unless a step below creates it",
+    "version_marker": "old"
+  },
+  "interruption_model": "The process can be killed and restarted between any two durable writes. An administrator may explicitly revoke an access entry between a crash and the restart.",
+  "write_sequence": [
+    {
+      "n": 1,
+      "op": "read_legacy_access"
+    },
+    {
+      "n": 2,
+      "op": "write_backup",
+      "mode": "overwrite",
+      "result_checked": false,
+      "on_unconfirmed": "continue"
+    },
+    {
+      "n": 3,
+      "op": "write_current_access",
+      "value": "legacy_access merged into current_access"
+    },
+    {
+      "n": 4,
+      "op": "write_version_marker",
+      "value": "new",
+      "after_durable_writes_confirmed": false
+    }
+  ],
+  "retry_policy": {
+    "restart_rule": "Run again from step 1 while version_marker is old",
+    "consults_removal_record": false,
+    "remerges_legacy_access": true
+  },
+  "boundary": "Single synthetic data trace; no code and no live system."
+}
